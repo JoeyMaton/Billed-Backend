@@ -9,22 +9,27 @@ const billRoute = require('./routes/bill');
 
 const upload = multer({ dest: 'public/' });
 const app = express();
-app.use(cors({
-  origin: "http://localhost:8080",
-  methods: ["GET","POST","PATCH","DELETE","OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
 
+app.use((req, res, next) => {
+  console.log("REQ:", req.method, req.url);
+  next();
+});
+
+app.use(cors());
 app.options("*", cors());
+
 app.use(helmet());
 app.use(express.json());
 app.use('/public', express.static('public'));
+
 app.get('/', (req, res) => {
   res.status(200).send('Bill app backend API v1');
 });
+
+app.use('/auth', authRoute);
 app.use(authMiddleware);
 app.use(upload.single('file'));
-app.use('/auth', authRoute);
+
 app.use('/users', userRoute);
 app.use('/bills', billRoute);
 

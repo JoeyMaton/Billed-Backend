@@ -2,20 +2,31 @@ const { User } = require('../models');
 const jwt = require('../services/jwt');
 
 module.exports = async (req, res, next) => {
-  if (req.headers.authorization) {
-    // eslint-disable-next-line no-unused-vars
-    const [_, token] = req.headers.authorization.split(' ');
-    try {
-      const userPayload = await jwt.isValid(token);
-      const user = await User.findOne({ where: { email: userPayload?.data?.email } });
-      req.user = user;
-      next();
-      return null;
-    } catch (err) {
-      res.status(401).send({message: 'user not allowed! you should clear your localstorage and retry!'});
-      return null;
-    }
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return next(); // OK route publique
   }
-  next();
-  return null;
+
+  const [, token] = authHeader.split(' ');
+
+  try {
+    const userPayload = await jwt.isValid(token);
+
+    const user = await User.findOne({
+      where: { email: userPayload?.data?.email }
+    });
+
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' });
+    }
+
+    req.user = user;
+    return next();
+
+  } catch (err) {
+    return res.status(401).json({
+      message: 'Invalid token, please login again'
+    });
+  }
 };

@@ -3,6 +3,10 @@ const { compare } = require('../services/password');
 const jwt = require('../services/jwt');
 
 const login = async (req, res) => {
+
+  console.log("TYPE BODY:", typeof req.body);
+  console.log("LOGIN BODY:", req.body);
+
   const { password, email } = req.body;
   try {
     const user = await User.findOne({ where: { email } });
